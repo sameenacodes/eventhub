@@ -195,8 +195,8 @@ Actual results: [docs/TEST_REPORT.md](docs/TEST_REPORT.md).
 
 ## Known limitations
 
-- `npm run migrate` (`prisma migrate deploy`) was not run where this was developed, because Prisma's engine
-  download was blocked there. The same SQL files were applied directly by the test setup and `psql`.
+- - Migrations were applied with `psql` in the AI development environment, because Prisma's engine download was blocked there. `npm run migrate` was then verified on Windows.
+  
 - `npm audit` reports advisories in Prisma CLI dependencies, Zod 3 and React Router 6. Fixing them needs
   major-version upgrades, which have not been done or tested.
 - No refresh tokens or token revocation; logout only removes the token in the browser.
