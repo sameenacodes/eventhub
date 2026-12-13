@@ -1,7 +1,7 @@
 const prisma = require('../config/prisma');
 
 const create = (data) => prisma.event.create({ data });
-const findById = (id) => prisma.event.findUnique({ where: { id } });
+const findById = (id, db = prisma) => db.event.findUnique({ where: { id } });
 const update = (id, data) => prisma.event.update({ where: { id }, data });
 const remove = (id) => prisma.event.delete({ where: { id } });
 
@@ -16,4 +16,16 @@ const findPage = (where, { skip, take }) =>
     prisma.event.count({ where }),
   ]);
 
-module.exports = { findPage, create, findById, update, remove, addSeats };
+// Takes seats only while enough remain and the event has not started.
+const reserveSeats = async (id, seats, now, db = prisma) => {
+  const { count } = await db.event.updateMany({
+    where: { id, eventDate: { gt: now }, availableSeats: { gte: seats } },
+    data: { availableSeats: { decrement: seats } },
+  });
+  return count === 1;
+};
+
+const releaseSeats = (id, seats, db = prisma) =>
+  db.event.update({ where: { id }, data: { availableSeats: { increment: seats } } });
+
+module.exports = { reserveSeats, releaseSeats, findPage, create, findById, update, remove, addSeats };
