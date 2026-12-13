@@ -21,7 +21,17 @@ async function run(operation) {
 const createEvent = async (input) =>
   toEventResponse(await run(() => events.create({ ...input, availableSeats: input.totalSeats })));
 
-const updateEvent = async (id, input) => toEventResponse(await run(() => events.update(id, input)));
+async function updateEvent(id, input) {
+  const current = await events.findById(id);
+  if (!current) throw new AppError(404, 'Event not found');
+  // Compared to the minute, because the edit form does not carry seconds.
+  const toMinute = (date) => Math.floor(date.getTime() / 60000);
+  const moved = toMinute(input.eventDate) !== toMinute(current.eventDate);
+  if (moved && input.eventDate <= new Date()) {
+    throw new AppError(400, 'A new event date must be in the future');
+  }
+  return toEventResponse(await run(() => events.update(id, input)));
+}
 
 const addSeats = async (id, seats) => toEventResponse(await run(() => events.addSeats(id, seats)));
 
