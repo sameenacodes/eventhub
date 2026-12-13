@@ -22,6 +22,8 @@ model User {
   createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt    DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
+  bookings Booking[]
+
   @@map("users")
 }
 
@@ -40,7 +42,33 @@ model Event {
   createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
+  bookings Booking[]
+
   @@index([eventDate])
   @@index([category])
   @@map("events")
+}
+
+enum BookingStatus {
+  CONFIRMED
+  CANCELLED
+}
+
+model Booking {
+  id          Int           @id @default(autoincrement())
+  userId      Int           @map("user_id")
+  eventId     Int           @map("event_id")
+  tickets     Int
+  unitPrice   Decimal       @map("unit_price") @db.Decimal(10, 2)
+  totalPrice  Decimal       @map("total_price") @db.Decimal(14, 2)
+  bookingDate DateTime      @default(now()) @map("booking_date") @db.Timestamptz(3)
+  status      BookingStatus @default(CONFIRMED)
+  createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  user        User          @relation(fields: [userId], references: [id], onDelete: Restrict)
+  event       Event         @relation(fields: [eventId], references: [id], onDelete: Restrict)
+
+  @@index([userId])
+  @@index([eventId])
+  @@map("bookings")
 }
