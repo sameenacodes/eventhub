@@ -4,6 +4,7 @@ const helmet = require('helmet');
 const { corsOrigin } = require('./config/env');
 const { notFound, errorHandler } = require('./middleware/errorHandler');
 const authRoutes = require('./routes/authRoutes');
+const eventRoutes = require('./routes/eventRoutes');
 
 const app = express();
 
@@ -14,6 +15,7 @@ app.use(express.json({ limit: '10kb' }));
 app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
 
 app.use('/api/auth', authRoutes);
+app.use('/api/events', eventRoutes);
 app.use(notFound);
 app.use(errorHandler);
 

@@ -24,3 +24,23 @@ model User {
 
   @@map("users")
 }
+
+model Event {
+  id             Int      @id @default(autoincrement())
+  eventCode      String   @unique @map("event_code") @db.VarChar(30)
+  name           String   @db.VarChar(150)
+  description    String   @db.VarChar(2000)
+  venue          String   @db.VarChar(150)
+  category       String   @db.VarChar(50)
+  eventDate      DateTime @map("event_date") @db.Timestamptz(3)
+  ticketPrice    Decimal  @map("ticket_price") @db.Decimal(10, 2)
+  totalSeats     Int      @map("total_seats")
+  availableSeats Int      @map("available_seats")
+  imageUrl       String?  @map("image_url") @db.VarChar(500)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([eventDate])
+  @@index([category])
+  @@map("events")
+}
