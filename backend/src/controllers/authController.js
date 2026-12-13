@@ -5,4 +5,12 @@ async function register(req, res) {
   res.status(201).json({ user });
 }
 
-module.exports = { register };
+async function login(req, res) {
+  res.json(await authService.login(req.body));
+}
+
+async function me(req, res) {
+  res.json({ user: req.user });
+}
+
+module.exports = { register, login, me };

@@ -12,4 +12,9 @@ const registerSchema = z.object({
     .refine((value) => Buffer.byteLength(value) <= 72, 'Password is too long'),
 });
 
-module.exports = { registerSchema, email };
+const loginSchema = z.object({
+  email,
+  password: z.string().min(1, 'Password is required'),
+});
+
+module.exports = { registerSchema, loginSchema, email };
