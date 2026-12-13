@@ -141,3 +141,25 @@ describe('database constraints', () => {
     await expect(createEvent({ totalSeats: 100, availableSeats })).rejects.toThrow(/events_available_seats_check|check constraint/i);
   });
 });
+
+describe('rescheduling', () => {
+  const body = (eventDate) => {
+    const { totalSeats, ...details } = eventInput({ eventDate });
+    return details;
+  };
+
+  test('rejects moving an event into the past', async () => {
+    const event = await createEvent();
+    const res = await update(admin, event.id, body(inDays(-1).toISOString()));
+
+    expect(res.status).toBe(400);
+    expect(res.body.message).toBe('A new event date must be in the future');
+  });
+
+  test('still allows editing a past event when its date is unchanged', async () => {
+    const event = await createEvent({ eventDate: inDays(-3) });
+    const res = await update(admin, event.id, body(event.eventDate));
+
+    expect(res.status).toBe(200);
+  });
+});
