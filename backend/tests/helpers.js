@@ -8,3 +8,15 @@ async function resetDatabase() {
 }
 
 module.exports = { prisma, resetDatabase };
+
+const jwt = require('jsonwebtoken');
+
+async function createUser(overrides = {}) {
+  const user = await prisma.user.create({
+    data: { name: 'Test User', email: `user${Date.now()}${Math.random()}@example.com`, passwordHash: 'unused', ...overrides },
+  });
+  const token = jwt.sign({ sub: String(user.id) }, process.env.JWT_SECRET, { expiresIn: '1h' });
+  return { user, token, auth: { Authorization: `Bearer ${token}` } };
+}
+
+module.exports.createUser = createUser;
