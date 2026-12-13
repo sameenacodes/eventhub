@@ -35,8 +35,8 @@ a failed request can leave half a booking behind, or a cancellation can return t
 React -> REST + JWT -> routes -> middleware (auth, validation) -> controllers -> services -> Prisma -> PostgreSQL
 ```
 
-Controllers handle HTTP only; services hold the business rules. Simple reads and writes go through
-repositories. The booking service uses Prisma directly, because its queries must share one transaction.
+Controllers handle HTTP only; services hold the business rules; repositories hold the database queries.
+The booking service opens the transaction and passes it to the repositories, so their queries share it.
 One error handler turns errors into `{ "message": "..." }` responses.
 
 ## Database schema
