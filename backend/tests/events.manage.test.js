@@ -138,6 +138,6 @@ describe('add seats', () => {
 
 describe('database constraints', () => {
   test.each([-1, 101])('the database itself refuses %p available seats', async (availableSeats) => {
-    await expect(createEvent({ totalSeats: 100, availableSeats })).rejects.toThrow();
+    await expect(createEvent({ totalSeats: 100, availableSeats })).rejects.toThrow(/events_available_seats_check|check constraint/i);
   });
 });
