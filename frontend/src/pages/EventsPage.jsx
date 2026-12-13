@@ -3,6 +3,7 @@ import { Search } from 'lucide-react';
 import EventCard from '../components/EventCard';
 import Pagination from '../components/Pagination';
 import { Empty, ErrorState, Loading } from '../components/States';
+import { useToast } from '../context/ToastContext';
 import { api } from '../services/api';
 import useLoad from '../services/useLoad';
 import { CATEGORIES } from '../utils/format';
@@ -20,12 +21,23 @@ export default function EventsPage() {
   const [draft, setDraft] = useState(NO_FILTERS);
   const [applied, setApplied] = useState(NO_FILTERS);
   const [page, setPage] = useState(1);
+  const toast = useToast();
   const filtered = Object.values(applied).some(Boolean);
 
   const { loading, data, error, reload } = useLoad(
     () => (filtered ? api.searchEvents({ ...toParams(applied), page }) : api.events({ page })),
     [applied, page],
   );
+
+  // A failure is shown inside the dialog; the list is refreshed either way.
+  const book = async (id, tickets) => {
+    try {
+      await api.book(id, tickets);
+      toast('Tickets booked');
+    } finally {
+      reload();
+    }
+  };
 
   const input = (name, label, props) => (
     <label className="text-sm font-medium">
@@ -65,14 +77,14 @@ export default function EventsPage() {
       </form>
 
       <section className="mt-6" aria-busy={loading}>
-        {loading ? <Loading />
+        {loading && !data ? <Loading />
           : error ? <ErrorState message={error} onRetry={reload} />
           : data.events.length === 0 ? (
             <Empty title="No events found">{filtered ? 'Try widening or clearing your filters.' : 'New events will appear here.'}</Empty>
           ) : (
             <>
               <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                {data.events.map((event) => <EventCard key={event.id} event={event} />)}
+                {data.events.map((event) => <EventCard key={event.id} event={event} onBook={book} />)}
               </div>
               <Pagination {...data.pagination} onChange={setPage} />
             </>
