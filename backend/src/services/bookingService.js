@@ -1,5 +1,6 @@
 const prisma = require('../config/prisma');
 const AppError = require('../utils/AppError');
+const { toEventResponse } = require('./eventService');
 
 const toBookingResponse = ({ unitPrice, totalPrice, ...booking }) => ({
   ...booking,
@@ -34,4 +35,41 @@ async function bookTickets(userId, eventId, tickets) {
   });
 }
 
-module.exports = { bookTickets, toBookingResponse };
+async function listMyBookings(userId) {
+  const bookings = await prisma.booking.findMany({
+    where: { userId },
+    include: { event: true },
+    orderBy: [{ bookingDate: 'desc' }, { id: 'desc' }],
+  });
+  return bookings.map(({ event, ...booking }) => ({
+    ...toBookingResponse(booking),
+    event: toEventResponse(event),
+  }));
+}
+
+// Flipping the status is the guard: only one request can move CONFIRMED to CANCELLED,
+// so the seats are returned exactly once.
+async function cancelBooking(userId, bookingId) {
+  return prisma.$transaction(async (tx) => {
+    const cancelled = await tx.booking.updateMany({
+      where: { id: bookingId, userId, status: 'CONFIRMED', event: { eventDate: { gt: new Date() } } },
+      data: { status: 'CANCELLED' },
+    });
+    // Looked up by owner, so other people's bookings are indistinguishable from missing ones.
+    const booking = await tx.booking.findFirst({ where: { id: bookingId, userId } });
+    if (!booking) throw new AppError(404, 'Booking not found');
+    if (cancelled.count === 0) {
+      throw new AppError(409, booking.status === 'CANCELLED'
+        ? 'This booking is already cancelled'
+        : 'Bookings cannot be cancelled after the event has started');
+    }
+
+    await tx.event.update({
+      where: { id: booking.eventId },
+      data: { availableSeats: { increment: booking.tickets } },
+    });
+    return toBookingResponse(booking);
+  });
+}
+
+module.exports = { listMyBookings, cancelBooking, bookTickets, toBookingResponse };

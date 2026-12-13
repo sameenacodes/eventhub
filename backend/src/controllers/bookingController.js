@@ -5,4 +5,12 @@ async function book(req, res) {
   res.status(201).json({ booking });
 }
 
-module.exports = { book };
+async function listMine(req, res) {
+  res.json({ bookings: await bookingService.listMyBookings(req.user.id) });
+}
+
+async function cancel(req, res) {
+  res.json({ booking: await bookingService.cancelBooking(req.user.id, req.params.id) });
+}
+
+module.exports = { book, listMine, cancel };
