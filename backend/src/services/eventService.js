@@ -27,4 +27,35 @@ const addSeats = async (id, seats) => toEventResponse(await run(() => events.add
 
 const deleteEvent = (id) => run(() => events.remove(id));
 
-module.exports = { createEvent, updateEvent, addSeats, deleteEvent, toEventResponse };
+function buildFilter({ name, venue, category, dateFrom, dateTo, minPrice, maxPrice, includePast }) {
+  const contains = (value) => (value ? { contains: value, mode: 'insensitive' } : undefined);
+  const conditions = [
+    { name: contains(name) },
+    { venue: contains(venue) },
+    { category: category ? { equals: category, mode: 'insensitive' } : undefined },
+    { eventDate: { gte: dateFrom, lte: dateTo } },
+    { ticketPrice: { gte: minPrice, lte: maxPrice } },
+  ];
+  if (!includePast) conditions.push({ eventDate: { gt: new Date() } });
+  return { AND: conditions };
+}
+
+async function listEvents(query, user) {
+  if (query.includePast && user.role !== 'ADMIN') {
+    throw new AppError(403, 'You do not have permission to do this');
+  }
+  const { page, limit } = query;
+  const [rows, total] = await events.findPage(buildFilter(query), { skip: (page - 1) * limit, take: limit });
+  return {
+    events: rows.map(toEventResponse),
+    pagination: { page, limit, total, totalPages: Math.ceil(total / limit) },
+  };
+}
+
+async function getEvent(id) {
+  const event = await events.findById(id);
+  if (!event) throw new AppError(404, 'Event not found');
+  return toEventResponse(event);
+}
+
+module.exports = { listEvents, getEvent, createEvent, updateEvent, addSeats, deleteEvent, toEventResponse };

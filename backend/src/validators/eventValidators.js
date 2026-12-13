@@ -32,4 +32,36 @@ const updateEventSchema = z.object(details);
 const addSeatsSchema = z.object({ seats });
 const idParamSchema = z.object({ id: z.coerce.number().int().positive('Invalid id').max(2147483647) });
 
-module.exports = { createEventSchema, updateEventSchema, addSeatsSchema, idParamSchema };
+const dateFilter = z
+  .string()
+  .refine((value) => !Number.isNaN(Date.parse(value)), 'Invalid date')
+  .transform((value) => new Date(value));
+const priceFilter = z.coerce.number().min(0);
+const term = z.string().trim().max(150).optional();
+
+const listSchema = z.object({
+  page: z.coerce.number().int().min(1).max(100000).default(1),
+  limit: z.coerce.number().int().min(1).max(100).default(9),
+  includePast: z.enum(['true', 'false']).default('false').transform((value) => value === 'true'),
+});
+
+const searchSchema = listSchema
+  .extend({
+    name: term,
+    venue: term,
+    category: term,
+    dateFrom: dateFilter.optional(),
+    dateTo: dateFilter.optional(),
+    minPrice: priceFilter.optional(),
+    maxPrice: priceFilter.optional(),
+  })
+  .refine((q) => q.minPrice === undefined || q.maxPrice === undefined || q.minPrice <= q.maxPrice, {
+    message: 'Minimum price cannot exceed maximum price',
+  })
+  .refine((q) => !q.dateFrom || !q.dateTo || q.dateFrom <= q.dateTo, {
+    message: 'Start date cannot be after end date',
+  });
+
+module.exports = {
+  listSchema,
+  searchSchema, createEventSchema, updateEventSchema, addSeatsSchema, idParamSchema };

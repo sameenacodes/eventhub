@@ -9,4 +9,11 @@ const remove = (id) => prisma.event.delete({ where: { id } });
 const addSeats = (id, seats) =>
   update(id, { totalSeats: { increment: seats }, availableSeats: { increment: seats } });
 
-module.exports = { create, findById, update, remove, addSeats };
+const findPage = (where, { skip, take }) =>
+  prisma.$transaction([
+    // id breaks ties so that pages never overlap.
+    prisma.event.findMany({ where, skip, take, orderBy: [{ eventDate: 'asc' }, { id: 'asc' }] }),
+    prisma.event.count({ where }),
+  ]);
+
+module.exports = { findPage, create, findById, update, remove, addSeats };

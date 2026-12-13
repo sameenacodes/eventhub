@@ -11,6 +11,9 @@ const byId = validate(schemas.idParamSchema, 'params');
 
 router.use(authenticate);
 
+router.get('/', validate(schemas.listSchema, 'query'), handle(controller.list));
+router.get('/search', validate(schemas.searchSchema, 'query'), handle(controller.list));
+router.get('/:id', byId, handle(controller.getOne));
 router.post('/', adminOnly, validate(schemas.createEventSchema), handle(controller.create));
 router.put('/:id', adminOnly, byId, validate(schemas.updateEventSchema), handle(controller.update));
 router.delete('/:id', adminOnly, byId, handle(controller.remove));

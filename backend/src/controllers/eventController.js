@@ -17,4 +17,12 @@ async function addSeats(req, res) {
   res.json({ event: await eventService.addSeats(req.params.id, req.body.seats) });
 }
 
-module.exports = { create, update, remove, addSeats };
+async function list(req, res) {
+  res.json(await eventService.listEvents(req.query, req.user));
+}
+
+async function getOne(req, res) {
+  res.json({ event: await eventService.getEvent(req.params.id) });
+}
+
+module.exports = { list, getOne, create, update, remove, addSeats };
