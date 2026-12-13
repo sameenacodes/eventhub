@@ -7,23 +7,31 @@ const toBookingResponse = ({ unitPrice, totalPrice, ...booking }) => ({
   totalPrice: Number(totalPrice),
 });
 
-function assertBookable(event, tickets) {
-  if (!event) throw new AppError(404, 'Event not found');
-  if (event.eventDate <= new Date()) throw new AppError(409, 'This event has already started');
-  if (event.availableSeats === 0) throw new AppError(409, 'This event is sold out');
-  if (event.availableSeats < tickets) throw new AppError(409, `Only ${event.availableSeats} seat(s) left`);
+function rejectionReason(event) {
+  if (!event) return new AppError(404, 'Event not found');
+  if (event.eventDate <= new Date()) return new AppError(409, 'This event has already started');
+  if (event.availableSeats === 0) return new AppError(409, 'This event is sold out');
+  return new AppError(409, `Only ${event.availableSeats} seat(s) left`);
 }
 
+// Takes the seats and records the booking in one transaction. The UPDATE only matches while
+// enough seats remain, and PostgreSQL re-checks that condition after waiting for any other
+// transaction holding the row, so two buyers can never take the same seat.
 async function bookTickets(userId, eventId, tickets) {
-  const event = await prisma.event.findUnique({ where: { id: eventId } });
-  assertBookable(event, tickets);
+  return prisma.$transaction(async (tx) => {
+    const reserved = await tx.event.updateMany({
+      where: { id: eventId, eventDate: { gt: new Date() }, availableSeats: { gte: tickets } },
+      data: { availableSeats: { decrement: tickets } },
+    });
+    const event = await tx.event.findUnique({ where: { id: eventId } });
+    if (reserved.count === 0) throw rejectionReason(event);
 
-  const booking = await prisma.booking.create({
-    data: { userId, eventId, tickets, unitPrice: event.ticketPrice, totalPrice: event.ticketPrice.mul(tickets) },
+    // The row stays locked until commit, so this is the price at the moment of booking.
+    const booking = await tx.booking.create({
+      data: { userId, eventId, tickets, unitPrice: event.ticketPrice, totalPrice: event.ticketPrice.mul(tickets) },
+    });
+    return toBookingResponse(booking);
   });
-  await prisma.event.update({ where: { id: eventId }, data: { availableSeats: { decrement: tickets } } });
-
-  return toBookingResponse(booking);
 }
 
 module.exports = { bookTickets, toBookingResponse };
