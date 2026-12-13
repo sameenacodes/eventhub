@@ -186,6 +186,26 @@ Ran all test suites.
 ## Frontend (Jest and React Testing Library)
 
 ```
+PASS src/tests/EventCard.test.jsx
+  ✓ lets the user choose a quantity and book from the card (163 ms)
+  ✓ disables the button when the event is sold out (10 ms)
+  ✓ disables the button when the event is already started (18 ms)
+
+PASS src/tests/BookingPanel.test.jsx
+  ✓ shows the total for the chosen quantity and books it (55 ms)
+  ✓ blocks a quantity of "0" (25 ms)
+  ✓ blocks a quantity of "6" (24 ms)
+  ✓ blocks a quantity of "1.5" (34 ms)
+  ✓ blocks a quantity of "" (17 ms)
+  ✓ disables booking when the event is sold out (8 ms)
+  ✓ disables booking when the event is already started (5 ms)
+  ✓ shows the reason when the server rejects the booking (21 ms)
+
+PASS src/tests/BookingCard.test.jsx
+  ✓ asks for confirmation before cancelling (60 ms)
+  ✓ offers no cancellation for a cancelled booking (3 ms)
+  ✓ offers no cancellation for a past booking (2 ms)
+
   console.warn
     ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
 
@@ -249,29 +269,14 @@ Ran all test suites.
       at visitAdmin (src/tests/ProtectedRoute.test.jsx:26:3)
 
 PASS src/tests/ProtectedRoute.test.jsx
-  ✓ sends a visitor to the login page (53 ms)
-  ✓ sends a normal user home (4 ms)
-  ✓ sends an admin to the admin area (3 ms)
+  ✓ sends a visitor to the login page (29 ms)
+  ✓ sends a normal user home (3 ms)
+  ✓ sends an admin to the admin area (9 ms)
 
-PASS src/tests/BookingPanel.test.jsx
-  ✓ shows the total for the chosen quantity and books it (98 ms)
-  ✓ blocks a quantity of "0" (38 ms)
-  ✓ blocks a quantity of "6" (32 ms)
-  ✓ blocks a quantity of "1.5" (37 ms)
-  ✓ blocks a quantity of "" (13 ms)
-  ✓ disables booking when the event is sold out (6 ms)
-  ✓ disables booking when the event is already started (5 ms)
-  ✓ shows the reason when the server rejects the booking (25 ms)
-
-PASS src/tests/BookingCard.test.jsx
-  ✓ asks for confirmation before cancelling (72 ms)
-  ✓ offers no cancellation for a cancelled booking (2 ms)
-  ✓ offers no cancellation for a past booking (2 ms)
-
-Test Suites: 3 passed, 3 total
-Tests:       14 passed, 14 total
+Test Suites: 4 passed, 4 total
+Tests:       17 passed, 17 total
 Snapshots:   0 total
-Time:        1.18 s, estimated 2 s
+Time:        1.425 s, estimated 2 s
 Ran all test suites.
 ```
 

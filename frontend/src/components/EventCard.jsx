@@ -1,15 +1,20 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { MapPin } from 'lucide-react';
+import BookingDialog from './BookingDialog';
 import EventArt from './EventArt';
-import { money } from '../utils/format';
+import { hasStarted, money } from '../utils/format';
 
 const part = (date, options) => new Intl.DateTimeFormat('en-IN', options).format(new Date(date));
 
 // Laid out like a ticket: the event on top, a perforated tear line, then the date stub and price.
-export default function EventCard({ event }) {
+export default function EventCard({ event, onBook }) {
+  const [booking, setBooking] = useState(false);
   const soldOut = event.availableSeats === 0;
+  const closed = (hasStarted(event) && 'Event has started') || (soldOut && 'Sold out');
   return (
-    <Link to={`/events/${event.id}`} className="card flex flex-col overflow-hidden hover:border-indigo-400">
+    <article className="card flex flex-col overflow-hidden hover:border-indigo-400">
+      <Link to={`/events/${event.id}`} className="flex flex-1 flex-col">
       <EventArt event={event} className="h-36" />
       <div className="flex-1 p-4">
         <h2 className="text-lg font-bold">{event.name}</h2>
@@ -34,6 +39,19 @@ export default function EventCard({ event }) {
           </p>
         </div>
       </div>
-    </Link>
+      </Link>
+      <div className="px-5 pb-4">
+        <button className="btn-primary w-full" disabled={Boolean(closed)} onClick={() => setBooking(true)}>
+          {closed || 'Book'}
+        </button>
+      </div>
+      {booking && (
+        <BookingDialog event={event} onClose={() => setBooking(false)}
+          onBook={async (tickets) => {
+            await onBook(event.id, tickets);
+            setBooking(false);
+          }} />
+      )}
+    </article>
   );
 }
