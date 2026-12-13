@@ -1,0 +1,6 @@
+I want to understand EventHub well enough to explain and change it myself.
+1. Explain the booking flow file by file
+2. After each part, ask me one question and check my answer.
+3. Then give me a small change: limit one booking to 10 tickets.
+   I will write the failing test and the code myself.
+   Give hints only when I ask, and review what I write.
