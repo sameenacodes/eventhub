@@ -231,8 +231,16 @@ Deployment, HttpOnly cookie sessions, payments, email confirmations and image up
 
 ### What I reviewed and decided myself
 
-_To be written by me after reviewing the code._
+- I wrote the requirements prompt, approved the plan and added corrections on the co-author format, admin seeding and putting mandatory features first.
+- I set up the project on my Windows laptop, ran the migrations and seed, and ran the backend and frontend tests.
+- I tested booking, cancellation and admin event management in the browser.
+- I asked for the app to be checked against the assessment PDF. That found a missing Book button on the event cards, which was then added.
 
 ### What I learned about using AI responsibly
 
-_To be written by me._
+- AI made development much faster, but its work still has to be checked against the original requirements. A long prompt was not a replacement for the assessment PDF.
+- Passing tests did not mean every requirement was met. The Book button was missing while all tests passed.
+- Running the project myself was necessary, because the AI environment was different from my laptop.
+- My workflow moved from writing each part by hand to giving requirements, testing the result and asking for fixes. I still need to study the code so that I can explain and change it.
+
+_Claude drafted these two subsections from the steps I took, and I reviewed them._
